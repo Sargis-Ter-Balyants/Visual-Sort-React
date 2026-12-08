@@ -75,7 +75,7 @@ test('validates custom input and algorithm requirements', async ({ page }) => {
   expect(await values(page)).toEqual([5, -4, 0, -4]);
   await expect(page.getByLabel('Array size')).toBeDisabled();
   await page.getByText('Array values', { exact: true }).click();
-  await expect(page.getByText('5, -4, 0, -4')).toBeVisible();
+  await expect(page.locator('.current-values')).toHaveText('5, -4, 0, -4');
   await page
     .getByRole('combobox', { name: 'Algorithm', exact: true })
     .selectOption('radix');
