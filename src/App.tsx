@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { validateAlgorithm, type AlgorithmId } from './algorithms/registry.ts';
 import {
   generateDataset,
@@ -43,6 +43,7 @@ export default function App() {
   const [size, setSize] = useState(initialDataset.values.length);
   const [speed, setSpeed] = useState(DEFAULT_SPEED);
   const [dataset, setDataset] = useState(initialDataset);
+  const [customValues, setCustomValues] = useState('');
   const [sound] = useState(() => new SortAudio(audio));
   const [controller] = useState(
     () =>
@@ -87,6 +88,20 @@ export default function App() {
     setDataset(next);
   }
 
+  function confirmBack(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    const { status } = controller.getSnapshot();
+    if (
+      (customValues.trim() || status === 'running' || status === 'paused') &&
+      !window.confirm(
+        'Your current sorting work will be lost. Return to AllMighties?',
+      )
+    ) {
+      event.preventDefault();
+    }
+  }
+
   return (
     <>
       <a className="skip-link" href="#main">
@@ -95,6 +110,7 @@ export default function App() {
       <Header
         theme={theme}
         audio={audio}
+        onBack={confirmBack}
         onTheme={() => {
           const next = theme === 'dark' ? 'light' : 'dark';
           savePreference('theme', next);
@@ -119,6 +135,8 @@ export default function App() {
           algorithm={algorithm}
           preset={preset}
           dataset={dataset}
+          customValues={customValues}
+          onCustomValues={setCustomValues}
           size={size}
           speed={speed}
           onAlgorithm={(next) => {

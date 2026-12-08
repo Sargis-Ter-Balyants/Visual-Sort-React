@@ -20,6 +20,7 @@ type Props = {
   algorithm: AlgorithmId;
   preset: Preset;
   dataset: Dataset;
+  customValues: string;
   size: number;
   speed: number;
   onAlgorithm: (algorithm: AlgorithmId) => void;
@@ -28,6 +29,7 @@ type Props = {
   onSpeed: (speed: number) => void;
   onGenerate: (seed?: string) => void;
   onCustom: (values: number[]) => string | undefined;
+  onCustomValues: (values: string) => void;
 };
 
 const number = new Intl.NumberFormat('en-US');
@@ -36,6 +38,7 @@ export function Configuration({
   algorithm,
   preset,
   dataset,
+  customValues,
   size,
   speed,
   onAlgorithm,
@@ -44,14 +47,14 @@ export function Configuration({
   onSpeed,
   onGenerate,
   onCustom,
+  onCustomValues,
 }: Props) {
-  const [draft, setDraft] = useState('');
   const [customError, setCustomError] = useState<string>();
   const [seed, setSeed] = useState('');
 
   function applyCustom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const result = parseValues(draft);
+    const result = parseValues(customValues);
     setCustomError('error' in result ? result.error : onCustom(result.values));
   }
 
@@ -180,7 +183,7 @@ export function Configuration({
           <textarea
             id="custom-values"
             rows={3}
-            value={draft}
+            value={customValues}
             placeholder="18, 4, -3, 25, 4"
             maxLength={4000}
             aria-invalid={Boolean(customError)}
@@ -188,7 +191,7 @@ export function Configuration({
               customError ? 'custom-help custom-error' : 'custom-help'
             }
             onChange={(event) => {
-              setDraft(event.currentTarget.value);
+              onCustomValues(event.currentTarget.value);
               setCustomError(undefined);
             }}
           />

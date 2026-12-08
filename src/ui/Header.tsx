@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from 'react';
 import type { AudioPreferences } from '../engine/audio.ts';
 import type { Theme } from '../preferences.ts';
 import { Icon } from './Icon.tsx';
@@ -9,9 +10,10 @@ type Props = {
   audio: AudioPreferences;
   onTheme: () => void;
   onAudio: (preferences: AudioPreferences) => void;
+  onBack: MouseEventHandler<HTMLAnchorElement>;
 };
 
-export function Header({ theme, audio, onTheme, onAudio }: Props) {
+export function Header({ theme, audio, onTheme, onAudio, onBack }: Props) {
   return (
     <header className="topbar">
       <div className="shell topbar-inner">
@@ -25,6 +27,13 @@ export function Header({ theme, audio, onTheme, onAudio }: Props) {
           <span>Visual Sort</span>
         </a>
         <div className="header-actions">
+          <a
+            className="allmighties-back"
+            href="https://www.allmighties.com/"
+            aria-label="Back to AllMighties"
+            title="Back to AllMighties"
+            onClick={onBack}
+          ></a>
           <details className="audio-menu">
             <summary
               className="icon-button"
